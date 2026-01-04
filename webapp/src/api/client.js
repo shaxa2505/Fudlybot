@@ -1,0 +1,458 @@
+import axios from 'axios'
+import { captureException } from '../utils/sentry'
+import LRUCache from '../utils/lruCache'
+
+const API_BASE = import.meta.env.VITE_API_URL || 'https://fudly-bot-production.up.railway.app/api/v1'
+
+// In-memory cache for GET requests
+const CACHE_TTL = 30000 // 30 seconds cache
+const CACHE_MAX_TTL = 600000 // 10 minutes max TTL for LRU eviction
+const requestCache = new LRUCache(100, CACHE_MAX_TTL)
+const inFlightRequests = new Map()
+
+// Retry configuration
+const RETRY_CONFIG = {
+  retries: 2,
+  retryDelay: 500,
+  retryCondition: (error) => {
+    return !error.response || (error.response.status >= 500 && error.response.status <= 599)
+  },
+}
+
+// Helper function to delay
+const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms))
+
+const getTelegramInitData = () => {
+  const tgWebApp = window.Telegram?.WebApp
+  const tgInitData = tgWebApp?.initData
+  if (tgInitData) {
+    return tgInitData
+  }
+
+  const tgUserId = tgWebApp?.initDataUnsafe?.user?.id
+  if (tgUserId) {
+    return localStorage.getItem(`fudly_init_data_${tgUserId}`)
+  }
+
+  if (tgWebApp) {
+    return null
+  }
+
+  return localStorage.getItem('fudly_init_data')
+}
+
+// Create axios instance
+const client = axios.create({
+  baseURL: API_BASE,
+  timeout: 10000, // 10s timeout
+})
+
+// Add auth header
+client.interceptors.request.use((config) => {
+  const initData = getTelegramInitData()
+  if (initData) {
+    config.headers['X-Telegram-Init-Data'] = initData
+  }
+  config.__retryCount = config.__retryCount || 0
+  return config
+})
+
+// Handle errors with retry logic
+client.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error.config
+
+    if (
+      config &&
+      config.__retryCount < RETRY_CONFIG.retries &&
+      RETRY_CONFIG.retryCondition(error)
+    ) {
+      config.__retryCount += 1
+      const backoffDelay = RETRY_CONFIG.retryDelay * Math.pow(2, config.__retryCount - 1)
+      await delay(backoffDelay)
+      return client(config)
+    }
+
+    // Log failed requests to Sentry (after all retries exhausted)
+    if (error.response?.status >= 400) {
+      captureException(error, {
+        url: config?.url,
+        method: config?.method,
+        status: error.response?.status,
+        data: error.response?.data,
+      })
+    }
+
+    return Promise.reject(error)
+  }
+)
+
+const serializeParams = (params) => {
+  const entries = Object.entries(params || {})
+  if (entries.length === 0) return ''
+  entries.sort(([a], [b]) => a.localeCompare(b))
+  return entries.map(([key, value]) => `${key}:${JSON.stringify(value)}`).join('&')
+}
+
+const buildCacheKey = (url, params) => `${url}?${serializeParams(params)}`
+
+const getCachedEntry = (cacheKey) => {
+  const cached = requestCache.get(cacheKey)
+  if (!cached) return null
+  const age = Date.now() - cached.timestamp
+  if (age > cached.ttl) {
+    requestCache.delete(cacheKey)
+    return null
+  }
+  return cached.data
+}
+
+// Cached GET request helper
+const cachedGet = async (url, params = {}, ttl = CACHE_TTL, options = {}) => {
+  const { force = false } = options
+  const cacheKey = buildCacheKey(url, params)
+
+  if (!force) {
+    const cached = getCachedEntry(cacheKey)
+    if (cached !== null) return cached
+  } else {
+    requestCache.delete(cacheKey)
+  }
+
+  if (inFlightRequests.has(cacheKey)) {
+    return inFlightRequests.get(cacheKey)
+  }
+
+  const requestPromise = client.get(url, { params })
+    .then(({ data }) => {
+      if (!force) {
+        requestCache.set(cacheKey, { data, timestamp: Date.now(), ttl })
+      } else {
+        requestCache.delete(cacheKey)
+      }
+      return data
+    })
+    .finally(() => {
+      inFlightRequests.delete(cacheKey)
+    })
+
+  inFlightRequests.set(cacheKey, requestPromise)
+  return requestPromise
+}
+
+// Helper to invalidate cache by pattern
+const invalidateCache = (pattern) => {
+  for (const key of requestCache.keys()) {
+    if (key.includes(pattern)) {
+      requestCache.delete(key)
+    }
+  }
+}
+
+const api = {
+  // Helper to convert Telegram file_id to photo URL
+  getPhotoUrl(photo) {
+    if (photo == null) return null
+    if (typeof photo === 'number') {
+      photo = String(photo)
+    }
+    if (typeof photo !== 'string') return null
+
+    const normalized = photo.trim()
+    if (!normalized) return null
+    const lowered = normalized.toLowerCase()
+    if (lowered === 'null' || lowered === 'undefined' || lowered === 'none' || lowered === 'nan') {
+      return null
+    }
+
+    if (normalized.startsWith('data:') || normalized.startsWith('blob:')) {
+      return normalized
+    }
+
+    // Already a URL
+    if (normalized.startsWith('http://') || normalized.startsWith('https://')) {
+      return normalized
+    }
+
+    // Relative paths from API responses
+    if (normalized.startsWith('/photo/')) {
+      return `${API_BASE}${normalized}`
+    }
+
+    if (normalized.startsWith('photo/')) {
+      return `${API_BASE}/${normalized}`
+    }
+
+    if (normalized.startsWith('/')) {
+      return new URL(normalized, API_BASE).toString()
+    }
+
+    if (normalized.startsWith('api/')) {
+      return new URL(`/${normalized}`, API_BASE).toString()
+    }
+
+    // Telegram file_id or storage id - use our API endpoint
+    return `${API_BASE}/photo/${encodeURIComponent(normalized)}`
+  },
+
+  // Auth endpoints
+  async validateAuth(initData) {
+    const { data } = await client.post('/auth/validate', { init_data: initData })
+    return data
+  },
+
+  async getProfile() {
+    return cachedGet('/user/profile', {}, 60000) // 1 min cache
+  },
+
+  async getUserOrders(status = null) {
+    const params = {}
+    if (status) params.status = status
+    return cachedGet('/user/orders', params, 10000) // 10s cache
+  },
+
+  async getOrders(options = {}) {
+    const normalizedOptions =
+      typeof options === 'boolean' ? { force: options } : (options || {})
+    // Unified endpoint for both legacy bookings and orders (aiohttp Mini App API)
+    const data = await cachedGet('/orders', {}, 10000, normalizedOptions)
+    if (Array.isArray(data)) {
+      return { orders: data, bookings: [] }
+    }
+    return data
+  },
+
+  async getUserBookings(status = null) {
+    try {
+      const data = await this.getUserOrders(status)
+      return data.orders || []
+    } catch (error) {
+      return []
+    }
+  },
+
+  async getDeliveryOrders(userId) {
+    try {
+      const data = await this.getOrders()
+      return data.orders || []
+    } catch (error) {
+      console.error('Error fetching delivery orders:', error)
+      return []
+    }
+  },
+
+  async getStores(params = {}) {
+    return cachedGet('/stores', params, 60000) || [] // 1 min cache
+  },
+
+  async getStore(storeId) {
+    return cachedGet(`/stores/${storeId}`, {}, 60000)
+  },
+
+  async getStoreOffers(storeId) {
+    return cachedGet('/offers', { store_id: storeId }, 30000) || []
+  },
+
+  async getStoreReviews(storeId) {
+    try {
+      return await cachedGet(`/stores/${storeId}/reviews`, {}, 120000)
+    } catch (error) {
+      return { reviews: [], average_rating: 0, total_reviews: 0 }
+    }
+  },
+
+  // Offers endpoints - shorter cache for freshness
+  async getOffers(params) {
+    return cachedGet('/offers', params, 20000) // 20s cache
+  },
+
+  async getFlashDeals(city = 'Toshkent', limit = 10) {
+    return cachedGet('/flash-deals', { city, limit }, 30000) // 30s cache
+  },
+
+  async getFavorites() {
+    try {
+      const { data } = await client.get('/favorites')
+      return data
+    } catch {
+      return []
+    }
+  },
+
+  async addFavorite(offerId) {
+    const { data } = await client.post('/favorites/add', { offer_id: offerId })
+    return data
+  },
+
+  async removeFavorite(offerId) {
+    const { data } = await client.post('/favorites/remove', { offer_id: offerId })
+    return data
+  },
+
+  async calculateCart(items) {
+    const offerIds = items.map(i => `${i.offerId}:${i.quantity}`).join(',')
+    const { data } = await client.get('/cart/calculate', {
+      params: { offer_ids: offerIds },
+    })
+    return data
+  },
+
+  async createOrder(orderData) {
+    try {
+      const { data } = await client.post('/orders', orderData)
+      return data
+    } catch (error) {
+      // Extract error message from response
+      const errorMsg =
+        error.response?.data?.detail ||
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.message
+      throw new Error(errorMsg || 'Order creation failed')
+    }
+  },
+
+  // Order tracking endpoints (v24+ unified orders)
+  async getOrderStatus(orderId) {
+    const { data } = await client.get(`/orders/${orderId}/status`)
+    return data
+  },
+
+  async getOrderTimeline(orderId) {
+    const { data } = await client.get(`/orders/${orderId}/timeline`)
+    return data
+  },
+
+  async getOrderQR(orderId) {
+    const { data } = await client.get(`/orders/${orderId}/qr`)
+    return data
+  },
+
+  async calculateDelivery(deliveryData) {
+    const { data } = await client.post('/orders/calculate-delivery', deliveryData)
+    return data
+  },
+
+  // Payment endpoints
+  async getPaymentCard(storeId) {
+    const { data } = await client.get(`/payment-card/${storeId}`)
+    return data
+  },
+
+  async uploadPaymentProof(orderId, photoFile) {
+    const formData = new FormData()
+    formData.append('photo', photoFile)
+
+    const { data } = await client.post(`/orders/${orderId}/payment-proof`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+    return data
+  },
+
+  // Recently viewed endpoints
+  async addRecentlyViewed(offerId) {
+    try {
+      const { data } = await client.post('/user/recently-viewed', { offer_id: offerId })
+      return data
+    } catch (error) {
+      console.warn('addRecentlyViewed error:', error)
+      return null
+    }
+  },
+
+  async getRecentlyViewed(limit = 20) {
+    try {
+      const { data } = await client.get('/user/recently-viewed', { params: { limit } })
+      return data.offers || []
+    } catch (error) {
+      console.warn('getRecentlyViewed error:', error)
+      return []
+    }
+  },
+
+  // Search history endpoints
+  async addSearchHistory(query) {
+    try {
+      const { data } = await client.post('/user/search-history', { query })
+      return data
+    } catch (error) {
+      console.warn('addSearchHistory error:', error)
+      return null
+    }
+  },
+
+  async getSearchHistory(limit = 10) {
+    try {
+      const { data } = await client.get('/user/search-history', { params: { limit } })
+      return data.history || []
+    } catch (error) {
+      console.warn('getSearchHistory error:', error)
+      return []
+    }
+  },
+
+  async clearSearchHistory() {
+    try {
+      const { data } = await client.delete('/user/search-history')
+      return data
+    } catch (error) {
+      console.warn('clearSearchHistory error:', error)
+      return null
+    }
+  },
+
+  async getNotificationSettings() {
+    const { data } = await client.get('/user/notifications')
+    return data
+  },
+
+  async setNotificationEnabled(enabled) {
+    const { data } = await client.post('/user/notifications', { enabled })
+    return data
+  },
+
+  // Online payment endpoints
+  async getPaymentProviders(storeId = null) {
+    try {
+      const { data } = await client.get('/payment/providers', {
+        params: storeId ? { store_id: storeId } : {},
+      })
+      // API returns [{ id: 'click', ... }] - extract IDs as strings
+      const providers = data.providers || []
+      return providers.map(p => typeof p === 'string' ? p : p.id)
+    } catch (error) {
+      console.warn('getPaymentProviders error:', error)
+      return []
+    }
+  },
+
+  async createPaymentLink(orderId, provider, returnUrl = null, storeId = null, amount = null) {
+    try {
+      const { data } = await client.post('/payment/create', {
+        order_id: orderId,
+        provider: provider,
+        return_url: returnUrl,
+        store_id: storeId,
+        amount: amount,
+      })
+      return data
+    } catch (error) {
+      console.warn('createPaymentLink error:', error)
+      throw error
+    }
+  },
+
+  async cancelOrder(orderId) {
+    const { data } = await client.post(`/orders/${orderId}/cancel`)
+    // Invalidate orders cache to force refresh
+    invalidateCache('/orders')
+    invalidateCache('/user/orders')
+    return data
+  },
+}
+
+export default api
+export const API_BASE_URL = API_BASE

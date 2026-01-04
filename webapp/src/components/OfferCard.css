@@ -1,0 +1,245 @@
+/**
+ * Offer Card - Client WebApp Layout (mobile inspired)
+ */
+
+/* ===== CARD CONTAINER ===== */
+.offer-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 20px;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, border-color 0.2s ease;
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  padding: 12px;
+}
+
+.offer-card:active {
+  transform: scale(0.99);
+}
+
+.offer-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ===== IMAGE CONTAINER ===== */
+.card-image-container {
+  position: relative;
+  width: 100%;
+  padding-top: 100%;
+  background: #F3F4F6;
+  border-radius: 16px;
+  overflow: hidden;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-image-container::before {
+  content: 'IMG';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #C2C7CF;
+  opacity: 1;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.card-image-container.has-image::before {
+  display: none;
+}
+
+.image-skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, var(--color-bg-tertiary) 0%, var(--color-bg-skeleton) 100%);
+  z-index: 1;
+}
+
+.image-skeleton.shimmer {
+  overflow: hidden;
+}
+
+.image-skeleton.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    transparent 40%,
+    rgba(255, 255, 255, 0.8) 50%,
+    transparent 60%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: shimmer 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.card-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  transform: scale(1);
+  box-sizing: border-box;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+
+.card-image.loaded {
+  opacity: 1;
+}
+
+/* ===== BADGES ===== */
+.discount-badge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  background: #F04438;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  line-height: 1;
+  z-index: 2;
+  box-shadow: 0 4px 10px rgba(240, 68, 56, 0.25);
+}
+
+/* ===== ACTIONS ===== */
+.card-action {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: auto;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+}
+
+.card-action .quantity-control {
+  --qc-height: 32px;
+  --qc-pad: 4px;
+  --qc-gap: 6px;
+  --qc-btn-size: 26px;
+  --qc-value-font: 13px;
+  min-width: 84px;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.12);
+  border: 1px solid #E5E7EB;
+}
+
+.add-to-cart-fab {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #D0D5DD;
+  background: #FFFFFF;
+  color: #1F2937;
+  font-size: 18px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  padding: 0;
+}
+
+.add-to-cart-fab:active {
+  transform: scale(0.94);
+}
+
+.add-to-cart-fab.pulse {
+  animation: buttonPulse 0.4s ease;
+}
+
+@keyframes buttonPulse {
+  0% { transform: scale(1); box-shadow: 0 2px 8px rgba(255, 107, 53, 0.28); }
+  50% { transform: scale(1.05); box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4); }
+  100% { transform: scale(1); box-shadow: 0 2px 8px rgba(255, 107, 53, 0.28); }
+}
+
+/* ===== CONTENT SECTION ===== */
+.card-content {
+  padding: 4px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 74px;
+}
+
+.price-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.price-main {
+  font-size: 18px;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1.15;
+  letter-spacing: -0.1px;
+}
+
+.price-main.discounted {
+  color: #F04438;
+}
+
+.price-main .currency {
+  font-size: 12px;
+  font-weight: 600;
+  color: #667085;
+}
+
+.price-main.discounted .currency {
+  color: inherit;
+}
+
+.price-original {
+  font-size: 12px;
+  color: #98A2B3;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #B2B8C2;
+  line-height: 1.2;
+  font-weight: 400;
+}
+
+.offer-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 36px;
+}

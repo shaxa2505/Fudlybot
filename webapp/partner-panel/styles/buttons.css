@@ -1,0 +1,297 @@
+/* ================================================
+   YANDEX.LAVKA STYLE BUTTONS
+   ================================================ */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-5);
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: var(--font-semibold);
+    line-height: var(--line-normal);
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-out),
+                opacity var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+    user-select: none;
+    white-space: nowrap;
+    text-decoration: none;
+    min-height: 40px;
+}
+
+.btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* === Primary Button === */
+.btn-primary {
+    background: var(--primary);
+    color: #FFFFFF;
+    box-shadow: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--primary-600);
+}
+
+.btn-primary:active:not(:disabled) {
+    background: var(--primary-700);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* === Secondary Button === */
+.btn-secondary {
+    background: var(--bg-tertiary);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--gray-200);
+    border-color: var(--gray-300);
+}
+
+/* === Success Button === */
+.btn-success {
+    background: var(--success);
+    color: white;
+    box-shadow: none;
+}
+
+.btn-success:hover:not(:disabled) {
+    background: var(--success-dark);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-success:active:not(:disabled) {
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* === Danger Button === */
+.btn-danger {
+    background: var(--danger);
+    color: white;
+    box-shadow: none;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: var(--danger-dark);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-danger:active:not(:disabled) {
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* === Warning Button === */
+.btn-warning {
+    background: var(--warning);
+    color: white;
+    box-shadow: none;
+}
+
+.btn-warning:hover:not(:disabled) {
+    background: var(--warning-dark);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-warning:active:not(:disabled) {
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* === Ghost Button === */
+.btn-ghost {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+    background: var(--primary-light);
+}
+
+/* === Outline Button === */
+.btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-outline:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* === Icon Button === */
+.btn-icon {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.btn-icon:hover:not(:disabled) {
+    background: var(--bg-secondary);
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-1px);
+}
+
+/* === Button Sizes === */
+.btn-sm {
+    padding: 8px 16px;
+    font-size: var(--font-sm);
+    border-radius: var(--radius-sm);
+}
+
+.btn-lg {
+    padding: 16px 32px;
+    font-size: var(--font-lg);
+    border-radius: var(--radius-lg);
+}
+
+.btn-xl {
+    padding: 20px 40px;
+    font-size: var(--font-xl);
+    border-radius: var(--radius-xl);
+}
+
+.btn-square-sm {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+}
+
+/* === Button with Icon === */
+.btn svg,
+.btn i {
+    width: 20px;
+    height: 20px;
+}
+
+.btn-sm svg,
+.btn-sm i {
+    width: 16px;
+    height: 16px;
+}
+
+.btn-lg svg,
+.btn-lg i {
+    width: 24px;
+    height: 24px;
+}
+
+/* === Loading Button === */
+.btn.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.btn.loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: var(--radius-full);
+    animation: spin 0.6s linear infinite;
+}
+
+/* === Button Group === */
+.btn-group {
+    display: inline-flex;
+    gap: var(--space-sm);
+}
+
+.btn-group .btn {
+    margin: 0;
+}
+
+.btn-group-attached {
+    display: inline-flex;
+}
+
+.btn-group-attached .btn {
+    margin: 0;
+    border-radius: 0;
+    border-right-width: 0;
+}
+
+.btn-group-attached .btn:first-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.btn-group-attached .btn:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    border-right-width: 2px;
+}
+
+/* === Floating Action Button === */
+.fab {
+    position: fixed;
+    bottom: 100px;
+    right: var(--space-lg);
+    width: 60px;
+    height: 60px;
+    padding: 0;
+    border-radius: var(--radius-full);
+    background: var(--primary-text);
+    color: white;
+    border: none;
+    box-shadow: var(--shadow-lg);
+    z-index: var(--z-fixed);
+    animation: scaleIn var(--transition-slow) ease-out;
+}
+
+.fab:hover:not(:disabled) {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: var(--shadow-xl);
+}
+
+.fab svg {
+    width: 28px;
+    height: 28px;
+}
+
+/* === Mobile Responsiveness === */
+@media (max-width: 768px) {
+    .btn {
+        padding: 10px 20px;
+        font-size: var(--font-sm);
+    }
+
+    .btn-lg {
+        padding: 14px 28px;
+        font-size: var(--font-base);
+    }
+
+    .fab {
+        width: 56px;
+        height: 56px;
+        bottom: 80px;
+        right: var(--space-md);
+    }
+
+    .btn-group {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .btn-group .btn {
+        width: 100%;
+    }
+}

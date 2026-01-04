@@ -1,0 +1,94 @@
+/**
+ * Bottom Navigation - Design System v2.0
+ * Based on DESIGN_SPEC.md
+ */
+
+/* Uses .bottom-nav from navigation.css as base */
+
+/* Override for legacy compatibility */
+.bottom-nav-content {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 60px;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 25%;
+  height: 60px;
+  color: var(--color-text-tertiary);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  user-select: none;
+  background: none;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-item:hover {
+  color: var(--color-primary);
+}
+
+.nav-item:active {
+  transform: scale(0.96);
+}
+
+.nav-item.active {
+  color: var(--color-primary);
+}
+
+.nav-item.active {
+  background: rgba(83, 177, 117, 0.12);
+}
+
+.nav-icon-container,
+.nav-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  transition: transform var(--transition-fast);
+}
+
+.nav-item.active .nav-icon {
+  transform: scale(1.1);
+}
+
+.nav-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.nav-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-danger);
+  color: var(--color-text-inverse);
+  font-size: 10px;
+  font-weight: var(--font-bold);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.nav-label {
+  font-size: var(--text-2xs);
+  font-weight: var(--font-medium);
+  line-height: 1;
+}
+
+.nav-item.active .nav-label {
+  font-weight: var(--font-semibold);
+}

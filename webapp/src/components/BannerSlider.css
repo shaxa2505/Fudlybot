@@ -1,0 +1,154 @@
+/**
+ * Banner Slider Styles
+ * Uses CSS Variables from design-tokens.css
+ */
+
+.banner-slider {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  margin: var(--spacing-md) 0 var(--spacing-lg);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: var(--shadow-card);
+}
+
+.banner-track {
+  display: flex;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.banner-slide {
+  min-width: 100%;
+  padding: 18px;
+  border-radius: var(--radius-2xl);
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.banner-slide.gradient-green {
+  background: linear-gradient(135deg, var(--color-primary) 0%, #7BC77E 100%);
+}
+
+.banner-slide.gradient-orange {
+  background: linear-gradient(135deg, var(--color-accent) 0%, #FF9F1C 100%);
+}
+
+.banner-slide.gradient-purple {
+  background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
+}
+
+.banner-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--color-text-inverse);
+  min-height: 110px;
+}
+
+.banner-left {
+  flex: 1;
+}
+
+.banner-badge {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-3xl);
+  font-size: var(--font-xs);
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--spacing-sm);
+  backdrop-filter: blur(4px);
+}
+
+.banner-title {
+  font-size: var(--font-xl);
+  font-weight: var(--font-bold);
+  margin: 0 0 var(--spacing-xs);
+  line-height: var(--line-height-tight);
+}
+
+.banner-subtitle {
+  font-size: var(--font-sm);
+  opacity: 0.9;
+  margin: 0 0 var(--spacing-md);
+}
+
+.banner-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  border: none;
+  border-radius: 999px;
+  font-size: var(--font-sm);
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.banner-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.banner-btn:active {
+  transform: translateY(0);
+}
+
+.banner-btn:focus-visible {
+  outline: 3px solid var(--color-bg-primary);
+  outline-offset: 2px;
+}
+
+.banner-emoji {
+  font-size: 40px;
+  line-height: 1;
+  margin-left: var(--spacing-lg);
+  animation: float 3s ease-in-out infinite;
+}
+
+.banner-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.banner-dots .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-border);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.banner-dots .dot.active {
+  width: 16px;
+  border-radius: 8px;
+  background: var(--color-primary);
+}
+
+.banner-dots .dot:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Touch swipe indicator */
+@media (hover: none) {
+  .banner-slide::after {
+    content: '';
+    position: absolute;
+    bottom: var(--spacing-sm);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+  }
+}

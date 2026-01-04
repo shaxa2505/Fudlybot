@@ -1,0 +1,670 @@
+/* ================================================
+   UX STATES - Yandex.Lavka Style
+   Empty, Loading, Error states
+   ================================================ */
+
+/* === Empty State === */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+    background: var(--card);
+    border-radius: var(--radius-md);
+    margin: 16px 0;
+    border: 1px solid var(--border);
+}
+
+.empty-icon {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 18px;
+    opacity: 0.6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    color: var(--primary);
+    font-size: 48px;
+}
+
+.empty-icon i,
+.empty-icon svg {
+    width: 64px !important;
+    height: 64px !important;
+}
+
+.empty-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 12px 0;
+    letter-spacing: -0.2px;
+}
+
+.empty-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0 0 12px 0;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.empty-text {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0 0 24px 0;
+    max-width: 360px;
+    line-height: 1.65;
+}
+
+.empty-action {
+    background: var(--primary);
+    color: #FFFFFF;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.empty-action:active {
+    transform: scale(0.96);
+    background: var(--primary-700);
+}
+
+/* === Loading State === */
+.loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--gray-200);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-text {
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* === Skeleton Loader === */
+.skeleton {
+    background: linear-gradient(
+        90deg,
+        var(--gray-100) 0%,
+        var(--gray-200) 20%,
+        var(--gray-100) 40%,
+        var(--gray-100) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease infinite;
+    border-radius: var(--radius-sm);
+}
+
+.skeleton-line {
+    background: linear-gradient(
+        90deg,
+        var(--gray-100) 0%,
+        var(--gray-200) 50%,
+        var(--gray-100) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease infinite;
+    border-radius: 6px;
+    height: 16px;
+    margin-bottom: 8px;
+}
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.skeleton-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.skeleton-title {
+    width: 120px;
+    height: 20px;
+    background: #F0F0F0;
+}
+
+.skeleton-badge {
+    width: 60px;
+    height: 24px;
+    background: #F0F0F0;
+    border-radius: 12px;
+}
+
+.skeleton-text {
+    width: 100%;
+    height: 16px;
+    background: #F0F0F0;
+    margin-bottom: 8px;
+}
+
+.skeleton-text.short {
+    width: 60%;
+}
+
+.skeleton-block {
+    border-radius: 16px;
+}
+
+.skeleton-block.tall-72 {
+    height: 72px;
+    margin-bottom: 12px;
+}
+
+.skeleton-block.tall-100 {
+    height: 100px;
+    margin-bottom: 16px;
+}
+
+.skeleton-block.tall-240 {
+    height: 240px;
+}
+
+.skeleton-block.tall-300 {
+    height: 300px;
+    margin-bottom: 24px;
+    border-radius: 20px;
+}
+
+.skeleton-pad {
+    padding: 16px;
+}
+
+.spinner-center {
+    margin: 0 auto;
+}
+
+.photo-error {
+    padding: 24px;
+    text-align: center;
+    color: var(--danger);
+}
+
+/* === Error State === */
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 24px;
+    text-align: center;
+    background: #FFFFFF;
+    border-radius: 20px;
+    margin: 16px 0;
+    border: 2px solid var(--danger-light);
+    position: relative;
+}
+
+.error-state::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--danger);
+    border-radius: 20px 20px 0 0;
+}
+
+.error-icon {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 24px;
+    color: var(--danger);
+    background: var(--danger-light);
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.error-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 12px 0;
+    letter-spacing: -0.3px;
+}
+
+.error-text {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin: 0 0 32px 0;
+    max-width: 320px;
+    line-height: 1.6;
+}
+
+.error-action {
+    background: #F44336;
+    color: #FFFFFF;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.error-action:active {
+    transform: scale(0.96);
+    background: #D32F2F;
+}
+
+/* === Form Validation === */
+.form-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--danger);
+    font-size: 13px;
+    margin-top: 6px;
+    animation: slideUpSmooth 0.2s ease-out;
+}
+
+.form-error::before {
+    content: '!';
+    font-size: 14px;
+}
+
+.form-success {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--success);
+    font-size: 13px;
+    margin-top: 6px;
+    animation: slideUpSmooth 0.2s ease-out;
+}
+
+/* === Form Input States === */
+input.error,
+textarea.error,
+select.error {
+    border-color: var(--danger) !important;
+    background: rgba(244, 67, 54, 0.05);
+}
+
+input.error:focus,
+textarea.error:focus,
+select.error:focus {
+    border-color: var(--danger) !important;
+    box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.1);
+}
+
+input.success,
+textarea.success,
+select.success {
+    border-color: var(--success) !important;
+    background: rgba(76, 175, 80, 0.05);
+}
+
+input.success:focus,
+textarea.success:focus,
+select.success:focus {
+    border-color: var(--success) !important;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+/* === Photo Upload Preview === */
+.photo-upload-area {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    background: var(--gray-100);
+}
+
+.photo-upload-area:hover {
+    border-color: var(--primary);
+    background: var(--card-hover);
+}
+
+.photo-upload-area.has-photo {
+    padding: 0;
+    border: 2px solid var(--primary);
+}
+
+.photo-preview {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-preview-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(17, 19, 18, 0.6);
+    color: white;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.photo-preview-remove:hover {
+    background: var(--danger);
+    transform: scale(1.1);
+}
+
+.upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-secondary);
+}
+
+.upload-placeholder i {
+    width: 48px;
+    height: 48px;
+    color: var(--primary);
+}
+
+.upload-placeholder-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.upload-placeholder-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.form-success::before {
+    content: '✓';
+    font-size: 16px;
+    font-weight: bold;
+}
+
+input.error,
+textarea.error,
+select.error {
+    border-color: var(--danger) !important;
+    background: var(--danger-light);
+}
+
+input.success,
+textarea.success,
+select.success {
+    border-color: var(--success) !important;
+}
+
+/* === Loading Spinner Enhancement === */
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--gray-200);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.spinner-small {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+}
+
+/* === Optimistic UI === */
+.optimistic-update {
+    opacity: 0.6;
+    pointer-events: none;
+    position: relative;
+}
+
+.optimistic-update::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gray-50);
+    border-radius: inherit;
+    animation: pulse 1.5s ease infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.6; }
+}
+
+/* === Pull to Refresh === */
+.pull-to-refresh {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    right: 0;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    transform: translateY(-100%);
+    transition: transform 0.3s;
+    z-index: 100;
+}
+
+.pull-to-refresh.active {
+    transform: translateY(0);
+}
+
+.pull-icon {
+    width: 24px;
+    height: 24px;
+    color: #21A038;
+    animation: spin 1s linear infinite;
+}
+
+/* === Ripple Effect === */
+.ripple {
+    position: relative;
+    overflow: hidden;
+}
+
+.ripple::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.ripple:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* === Focus States === */
+*:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+button:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid var(--primary-light);
+    outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-light);
+}
+
+/* === Toast Notifications === */
+.toast {
+    position: fixed;
+    bottom: 96px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: calc(100% - 32px);
+    background: #000000;
+    color: #FFFFFF;
+    padding: 16px 20px;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 500;
+    z-index: 2000;
+    animation: toastIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+}
+
+.toast.slide-up {
+    animation: toastIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes toastIn {
+    from {
+        transform: translate(-50%, 100%) scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: translate(-50%, 0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes toastOut {
+    from {
+        transform: translate(-50%, 0) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translate(-50%, 0) scale(0.95);
+        opacity: 0;
+    }
+}
+
+.toast.success {
+    background: #21A038;
+}
+
+.toast.error {
+    background: #F44336;
+}
+
+.toast.warning {
+    background: #FF9800;
+}
+
+.toast::before {
+    content: '';
+    width: 4px;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 16px 0 0 16px;
+}
+
+/* === Smooth Transitions === */
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.fade-out {
+    animation: fadeOut 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.slide-up {
+    animation: slideUpSmooth 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUpSmooth {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.scale-in {
+    animation: scaleIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}

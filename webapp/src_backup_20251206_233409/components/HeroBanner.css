@@ -1,0 +1,166 @@
+/**
+ * Hero Banner Carousel - Premium Design
+ * Swipeable promotional banners with auto-play
+ */
+
+.hero-banner-container {
+  position: relative;
+  padding: 0;
+}
+
+.hero-banner {
+  position: relative;
+  border-radius: 16px;
+  padding: 20px;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-banner:active {
+  transform: scale(0.98);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.hero-banner:focus-visible {
+  outline: 3px solid #22C55E;
+  outline-offset: 2px;
+}
+
+.banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+}
+
+.banner-text {
+  flex: 1;
+}
+
+.banner-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 4px;
+  line-height: 1.2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.banner-subtitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+}
+
+.banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #064E3B;
+  background: rgba(255, 255, 255, 0.98);
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(6, 78, 59, 0.25);
+  box-shadow: 0 10px 24px rgba(12, 18, 12, 0.25);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.banner-cta:active {
+  transform: scale(0.97);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.banner-cta::after {
+  content: '→';
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.banner-icon {
+  font-size: 48px;
+  line-height: 1;
+  opacity: 0.95;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+@keyframes bannerIconFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Dots Indicator */
+.banner-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.banner-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.banner-dot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.banner-dot.active {
+  width: 20px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 520px) {
+  .banner-dots-floating {
+    position: static;
+    margin-top: 12px;
+    width: 100%;
+    justify-content: center;
+    padding: 8px 0 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+/* Mobile optimizations */
+@media (max-width: 360px) {
+  .hero-banner {
+    padding: 20px;
+    min-height: 120px;
+  }
+
+  .banner-title {
+    font-size: 18px;
+  }
+
+  .banner-subtitle {
+    font-size: 12px;
+  }
+
+  .banner-icon {
+    font-size: 48px;
+  }
+}
